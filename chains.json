@@ -1,0 +1,38 @@
+{
+  "1": {
+    "label": "mainnet",
+    "core": {
+      "address": "0xe731dfadbff20542e10d09d26fc71445c70d4232",
+      "block": 25088349
+    },
+    "nft": {
+      "address": "0x9c5f45d5e1382e4058d334d93c6c01442012a4d9",
+      "block": 25088348
+    },
+    "cutoff": 26757269
+  },
+  "42161": {
+    "label": "arbitrum",
+    "core": {
+      "address": "0x5555fa783936c260f77385b4e153b9725fef1719",
+      "block": 423059298
+    },
+    "nft": {
+      "address": "0x27e117cc9a8da363442e7bd0618939e3eeeacf6a",
+      "block": 423059286
+    },
+    "cutoff": 538643417
+  },
+  "8453": {
+    "label": "base",
+    "core": {
+      "address": "0x5555fa783936c260f77385b4e153b9725fef1719",
+      "block": 41026079
+    },
+    "nft": {
+      "address": "0x27e117cc9a8da363442e7bd0618939e3eeeacf6a",
+      "block": 41026079
+    },
+    "cutoff": 78072121
+  }
+}

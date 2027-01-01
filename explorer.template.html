@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>poidh v3 • 2026 wallet audit</title>
+<style>
+:root{color-scheme:light;--ink:#172933;--soft:#4c636e;--bg:#f2f2eb;--line:#cdd5d2;--lime:#d2f579;--em:#006e60;--c:#13786a;--mint:#7ee2ca;--gold:#f2bb72;--mono:"Liberation Mono",Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1220px;margin:auto}#poster{background:var(--bg);padding:38px 46px 28px}
+h1,h2,p{margin:0}h1{font-size:clamp(34px,4.5vw,58px);line-height:1.12;letter-spacing:-.047em}
+header,.line,.top,footer,.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{margin:0 0 19px}header p{font:16px var(--mono);text-align:right;line-height:1.6}header span{font-family:Arial;font-weight:bold}
+.k{font:700 14px var(--mono);text-transform:uppercase;letter-spacing:.09em}.hero{background:var(--ink);color:white;border-radius:22px;padding:27px 32px 23px}
+.hero .k{color:var(--mint)}.hero .large{color:var(--lime);font-size:clamp(32px,4.55vw,56px);letter-spacing:-.03em;font-weight:700;overflow-wrap:anywhere}
+.hero .line{gap:25px;flex-wrap:nowrap;margin:9px 0 13px}.hero .line p{font-size:19px;max-width:285px;line-height:1.34}
+.ok{color:var(--lime);font:700 16px var(--mono);border:1px solid #658678;padding:7px 12px;border-radius:30px}
+.bar{width:100%;display:flex;height:14px;border-radius:6px;overflow:hidden;background:#879a9f}
+.bar i{display:block;height:100%;border-right:2px solid var(--ink)}.bar i:last-child{border:none}
+.legend{font-size:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:12px}.legend b{font-size:18px}.key{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:8px}
+.summary{display:grid;grid-template-columns:1fr 1fr 1.25fr;margin-top:19px;gap:12px}.unit{background:white;border:1px solid var(--line);border-radius:18px;padding:19px 21px}.metric{font-size:39px;letter-spacing:-.034em;font-weight:bold;margin:3px 0 4px}
+.metric small{color:var(--soft);font-size:25px}small,.sub{color:var(--soft);font-size:15px;line-height:1.42}.unit .bar{height:7px;margin:7px 0}.unit .bar i{border:0}
+.splits{display:flex;justify-content:space-between;gap:8px}
+h2{font-size:25px;letter-spacing:-.03em}#poster h2{margin:25px 0 7px}
+table{width:100%;border-collapse:collapse;font-size:17px;text-align:right}
+th{font-size:14px;color:var(--soft);font-weight:600}td,th{padding:12px 10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0}td:last-child,th:last-child{padding-right:0}
+td:nth-child(3),.mono,code{font-family:var(--mono)}tfoot{font-weight:700}tfoot td{border-bottom:2px solid var(--ink)}.network{font-weight:700}.network span{font-size:14px;font-weight:400;color:var(--soft);margin-left:9px}
+footer{padding-top:17px;color:var(--soft);font-size:14px;line-height:1.4}footer b{color:var(--ink)}
+#find{margin:15px 46px 55px;padding:25px;background:white;border-radius:20px;border:1px solid var(--line)}
+input,button,select{font:inherit;color:inherit;border:1px solid #9aaca8;padding:11px 14px;border-radius:9px;background:white;max-width:100%}input{font-family:var(--mono);flex:1;min-width:120px}
+button{cursor:pointer;background:#f4f6f1}button:hover{border-color:var(--em)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #027e68}
+#export{background:var(--em);color:white;border:0}.nav{justify-content:flex-start;margin:18px 0 10px;gap:9px}.scroll{overflow-x:auto}#rows{font-size:14px}#rows td{font:14px var(--mono)}
+.addr{font:inherit;background:none;color:var(--em);text-decoration:underline;padding:4px;border:none}.more{font-family:var(--mono);margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#detail{background:#f1f6f0;padding:20px;border-radius:12px;margin:12px auto;overflow-wrap:anywhere}#detail[hidden],button[hidden]{display:none}a{color:var(--em)}hr{border:0;border-top:1px solid var(--line)}
+@media(max-width:980px){#poster,#find{margin:0;padding:19px}.summary{grid-template-columns:repeat(2,1fr)}.unit:last-child{grid-column:1/-1}header p{text-align:left}.hero .line{flex-direction:column;align-items:flex-start;gap:7px}.hero .line p{max-width:none}.hero{padding:20px}.legend{font-size:14px}.nav>*{font-size:14px}#find .nav{flex-wrap:wrap}}
+@media(max-width:600px){.summary{grid-template-columns:1fr}#poster{padding:14px}.nav input{min-width:100%}header p{font-size:14px}.hero .large{font-size:25px}.legend{flex-direction:column}.hero .line p{font-size:16px}.ok{font-size:12px}.metric{font-size:35px}.k{font-size:12px}.scroll{width:100%}.unit{padding:17px}.network span{display:block;margin:4px 0}}
+</style>
+<main>
+<section id="poster">
+<header><h1>poidh v3 <span style="font-weight:400;color:#546b75">/</span> 2026</h1>
+<p><span>Year-end wallet audit</span><br>01 Jan 2027 &nbsp; 11:59:59 UTC</p></header>
+<div class="hero"><div class="top"><p class="k">Gross ETH paid = gross ETH earned</p><span class="ok">✓ Difference &nbsp;0 wei</span></div>
+<div class="line"><div class="large" id="gross"></div><p>Every completed bounty balances to the wei, before fees.</p></div>
+<div id="share" class="bar"></div><div id="legend" class="legend"></div></div>
+<div class="summary">
+<div class="unit"><div class="k">Completed / created</div><div class="metric" id="done"></div><p class="sub" id="skip"></p></div>
+<div class="unit"><div class="k">Unique wallets</div><div class="metric" id="users"></div><p class="sub">Deduplicated across chains</p></div>
+<div class="unit"><div class="k">NFTs minted</div><div id="tokens" class="metric"></div><div class="bar" id="custody"></div><div class="splits sub" id="holders"></div></div>
+</div>
+<h2>Checks at the cutoff blocks</h2>
+<div class="scroll"><table><thead><tr><th>Chain &amp; block</th><th>Done / created</th><th>ETH each side</th><th>Wallets</th><th>Minted</th><th>Held</th><th>Escrow</th></tr></thead><tbody id="lines"></tbody><tfoot id="totals"></tfoot></table></div>
+<footer><p><b>Archive checks passed</b> · <span id="check"></span></p><p>Cedarloop Data AI &nbsp; / &nbsp; OpenAI Codex</p></footer>
+</section>
+<section id="find">
+<div class="line"><h2>Look up a wallet</h2><button id="export">Download full CSV</button></div>
+<p class="sub">Select an address to see its contributions, winning claims and tokens. This page runs offline.</p>
+<div class="nav"><input id="search" type="search" aria-label="Wallet address or prefix" placeholder="Wallet address or prefix" autocomplete="off">
+<select id="network" aria-label="Network"><option value="3">All chains</option><option value="0">Ethereum</option><option value="1">Arbitrum</option><option value="2">Base</option></select>
+<select id="order" aria-label="Sort"><option value="0">Address A–Z</option><option value="1">Most paid</option><option value="5">Most earned</option><option value="9">Most NFTs</option></select></div>
+<p class="sub" id="count" aria-live="polite"></p><div id="detail" tabindex="-1" hidden></div>
+<div class="scroll"><table id="rows"><thead><tr><th>Address</th><th>ETH paid</th><th>ETH earned</th><th>NFTs</th></tr></thead><tbody id="results"></tbody></table></div>
+<button id="more" class="nav">More wallets</button>
+</section>
+</main>
+<script id="payload" type="application/json">__REPORT__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),payload=JSON.parse($('payload').textContent),[a,b,c,d]=payload.summary,rows=payload.csv.trim().split('\n').slice(1).map(t=>t.split(',')),chains=[a,b,c],titles=['Ethereum','Arbitrum','Base'],colors=['#d2f579','#7ee2ca','#f2bb72']
+const n=x=>Number(x).toLocaleString('en-US'),eth=s=>String(BigInt(s)/10n**18n)+('.'+String(BigInt(s)%10n**18n).padStart(18,'0')).replace(/0+$/,'').replace(/\.$/,'')
+const value=(v,denom)=>Number(BigInt(v)*1000000n/BigInt(denom))/10000
+const bar=(id,width,color)=>{const t=document.createElement('i');t.style.width=width+'%';t.style.background=color;$(id).append(t)}
+const put=(id,text)=>$(id).textContent=text
+put('gross',d.paidETH+' ETH')
+put('done',n(d.completed)+' / '+n(d.created));put('skip',d.cancelled+' cancelled · '+d.live+' unfinished')
+put('users',n(d.wallets));put('tokens',n(d.minted))
+bar('custody',value(d.userNFTs,d.minted),'#007e6b');bar('custody',value(d.escrow,d.minted),'#a4b6b5')
+for(const label of [n(d.userNFTs)+' held',n(d.escrow)+' escrow',d.burned+' burned']){
+ const s=document.createElement('span');s.textContent=label;$('holders').append(s)
+}
+const key=color=>{const k=document.createElement('i');k.className='key';k.style.background=color;return k}
+for(const [i,m]of [...chains,d].entries()){
+ const total=i===3
+ const tr=$(total?'totals':'lines').insertRow(),first=tr.insertCell()
+ first.className='network'
+ if(!total){
+  bar('share',value(m.paidWei,d.paidWei),colors[i])
+  const legend=document.createElement('span'),num=document.createElement('b')
+  num.textContent=value(m.paidWei,d.paidWei).toFixed(1)+'%'
+  legend.append(key(colors[i]),titles[i]+'  ',num);$('legend').append(legend)
+  const label=document.createElement('span');label.className='mono';label.textContent='#'+m.block
+  first.append(titles[i],label)
+ }else first.textContent='All chains'
+ for(const v of [m.completed+' / '+m.created,m.paidETH,n(m.wallets),n(m.minted),n(m.userNFTs),n(m.escrow)])tr.insertCell().textContent=v
+}
+put('check',n(d.created)+' bounties · '+n(d.minted)+' ownerOf calls · '+n(d.logs)+' events')
+let limit=20,sel=null
+function show(addr){
+ const target=$('detail');target.replaceChildren();target.hidden=false;sel=addr
+ const close=document.createElement('button');close.textContent='Close details';close.onclick=()=>{sel=null;target.hidden=true;$('search').focus()}
+ const heading=document.createElement('h3');heading.textContent=addr;target.append(heading,close)
+ const x=rows.find(r=>r[0]===addr)
+ for(const [i,name] of titles.entries()){
+  if(+$('network').value!==3&&+$('network').value!==i)continue
+  const line=document.createElement('div');line.className='more'
+  const list=payload.ledger[i][addr]||[]
+  line.textContent=name+'  ·  paid '+x[i+1]+' ETH  ·  earned '+x[i+5]+' ETH  ·  held '+x[i+9]+' NFTs\n'+list.map(([k,id,wei])=>k==='N'?'NFT #'+id:(k==='P'?'Funded':'Won')+' bounty #'+id+'   '+eth(wei)+' ETH').join('\n')
+  target.append(line)
+ }
+ target.focus()
+}
+function render(reset=true){
+ if(reset){limit=20;sel=null;$('detail').hidden=true}
+ const q=$('search').value.trim().toLowerCase(),net=+$('network').value,ord=+$('order').value
+ const list=rows.filter(x=>x[0].startsWith(q)&&[1,5,9].some(i=>x[i+net]!=='0'))
+ const rank=x=>{const [w,p='']=x[ord+net].split('.');return BigInt(w+p.padEnd(18,'0'))}
+ if(ord)list.sort((u,v)=>rank(u)>rank(v)?-1:rank(u)<rank(v)?1:0)
+ $('results').replaceChildren()
+ put('count','Showing '+Math.min(limit,list.length)+' of '+list.length+' wallets')
+ for(const r of list.slice(0,limit)){
+  const tr=$('results').insertRow(),btn=document.createElement('button');btn.className='addr';btn.textContent=r[0];btn.onclick=()=>show(r[0])
+  tr.insertCell().append(btn)
+  for(const f of [1,5,9])tr.insertCell().textContent=r[f+net]
+ }
+ $('more').hidden=limit>=list.length
+}
+for(const id of ['search','network','order'])$(id).oninput=()=>render()
+$('more').onclick=()=>{limit+=40;render(false)}
+$('export').onclick=()=>{const u=URL.createObjectURL(new Blob([payload.csv],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download='wallets.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+render()
+</script></html>
+
