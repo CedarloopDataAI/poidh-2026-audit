@@ -17,10 +17,11 @@
     "paidETH": "3.038751",
     "earnedETH": "3.038751",
     "minted": 786,
-    "userNFTs": 125,
-    "escrow": 661,
+    "userNFTs": 124,
+    "marketNFTs": 1,
+    "escrow": 662,
     "burned": 0,
-    "wallets": 115,
+    "wallets": 114,
     "nonMintTransfers": 136,
     "openCompleted": 110
   },
@@ -44,7 +45,8 @@
   },
   "protocolBalances": {
     "0x5555fa783936c260f77385b4e153b9725fef1719": "661",
-    "0x27e117cc9a8da363442e7bd0618939e3eeeacf6a": "0"
+    "0x27e117cc9a8da363442e7bd0618939e3eeeacf6a": "0",
+    "0x982fdb7ff3d14a9196f1db143ae505715e1f9c61": "1"
   },
   "cancelledWithUnclaimedRefunds": [
     {

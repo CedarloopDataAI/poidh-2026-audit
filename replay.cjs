@@ -171,9 +171,18 @@ function replay(chain){
   for(const wallet of owners.values())add(balances,wallet,1n)
   assert.deepEqual(balances,new Map(h.balances.map(([k,v])=>[k,BigInt(v)])))
   assert.equal(balances.get(core),BigInt(h.escrow))
+  const market='0x982fdb7ff3d14a9196f1db143ae505715e1f9c61'
+  const listings=read('listings.json').find(x=>x.chainId===+chain)
+  assert.equal(listings.market,market)
+  assert.equal(listings.collection,nft)
+  assert.equal(listings.hash,h.header.hash)
+  assert.equal(listings.block,cfg.cutoff)
+  const inMarket=[...owners.entries()].filter(([_,a])=>a===market).map(([id])=>id).sort((a,b)=>a-b)
+  assert.deepEqual(inMarket,listings.items.map(x=>x.tokenId).sort((a,b)=>a-b))
+  const marketNFTs=inMarket.length
   let escrow=0
   for(const [a,count]of balances){
-    if(a===core||a===nft)escrow+=Number(count)
+    if(a===core||a===nft||a===market)escrow+=Number(count)
     else held.set(a,count)
   }
   assert.equal(escrow+Number(sum(held))+burned,mints.size)
@@ -181,9 +190,9 @@ function replay(chain){
   const wallets=new Set([...paid.keys(),...earned.keys(),...held.keys()])
   const summary={chain:cfg.label,...h.header,logs:all.length,created:bounties.size,completed:completed.length,cancelled,live:bounties.size-completed.length-cancelled,
     paidWei:sum(paid),earnedWei:sum(earned),paidETH:formatEther(sum(paid)),earnedETH:formatEther(sum(earned)),minted:mints.size,
-    userNFTs:Number(sum(held)),escrow,burned,wallets:wallets.size,nonMintTransfers:transfers.length,openCompleted:completed.filter(a=>a.open).length}
+    userNFTs:Number(sum(held)),marketNFTs,escrow,burned,wallets:wallets.size,nonMintTransfers:transfers.length,openCompleted:completed.filter(a=>a.open).length}
   console.log(summary.chain,summary.created,summary.completed,summary.cancelled,summary.paidETH,summary.userNFTs,summary.escrow,summary.wallets)
-  write('audit-'+chain+'.json',{summary,eventCounts:stats,protocolBalances:{[core]:balances.get(core)||0n,[nft]:balances.get(nft)||0n},
+  write('audit-'+chain+'.json',{summary,eventCounts:stats,protocolBalances:{[core]:balances.get(core)||0n,[nft]:balances.get(nft)||0n,[market]:balances.get(market)||0n},
     cancelledWithUnclaimedRefunds:[...bounties.values()].filter(b=>b.status==='cancelled'&&b.funds.size>0).map(b=>({id:b.id,refundsOutstandingWei:sum(b.funds)})),
     completed:completed.sort((a,b)=>a.id-b.id),transfers})
   return {summary,paid,earned,held,wallets}
@@ -203,7 +212,7 @@ function merge(rows){
     lines.push(values.join(','))
   }
   const combined={chain:'combined',wallets:wallets.length}
-  for(const k of ['logs','created','completed','cancelled','live','paidWei','earnedWei','minted','userNFTs','escrow','burned','nonMintTransfers','openCompleted'])
+  for(const k of ['logs','created','completed','cancelled','live','paidWei','earnedWei','minted','userNFTs','marketNFTs','escrow','burned','nonMintTransfers','openCompleted'])
     combined[k]=rows.reduce((a,b)=>a+b.summary[k],k.endsWith('Wei')?0n:0)
   assert.equal(combined.paidWei,combined.earnedWei)
   combined.paidETH=formatEther(combined.paidWei);combined.earnedETH=formatEther(combined.earnedWei)

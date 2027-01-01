@@ -7,6 +7,7 @@ from collections import Counter
 from pathlib import Path
 if not __debug__:
     raise RuntimeError("Assertions are required")
+MARKET='0x982fdb7ff3d14a9196f1db143ae505715e1f9c61'
 def read(name):
     return json.loads(Path(name).read_bytes())
 def amount(text):
@@ -64,12 +65,25 @@ def state(chain,stats=None):
     assert sum(wins.values())==sum(contributions.values())
     balances=Counter({a:int(v) for a,v in h['balances']})
     assert balances==Counter(owner for token,owner in h['owners'])
-    escrow=balances.pop(core,0)+balances.pop(nft,0)
+    rows=read('listings.json')
+    assert [x['chainId'] for x in rows]==[1,42161,8453]
+    listing,=[r for r in rows if r['chainId']==int(chain)]
+    assert listing['market']==MARKET and listing['collection']==nft
+    assert listing['hash']==h['header']['hash'] and listing['block']==cfg['cutoff']
+    inventory=sorted(i for i,a in h['owners'] if a==MARKET)
+    assert inventory==sorted(r['tokenId'] for r in listing['items'])
+    assert len(set(r['id'] for r in listing['items']))==len(inventory)
+    for item in listing['items']:
+        assert 0<int(item['priceWei'])<2**96 and int(item['seller'],16)>0
+        assert 0<item['listedAt']<=h['header']['timestamp']
+    market=balances.pop(MARKET,0)
+    assert market==len(inventory)
+    escrow=balances.pop(core,0)+balances.pop(nft,0)+market
     assert sum(balances.values())+escrow==int(h['claimCounter'])-1
     assert int(h['escrow'])==Counter(dict((a,int(v)) for a,v in h['balances']))[core]
     if stats is not None:
         stats.append(dict(chain=cfg['label'],**h['header'],created=len(bounties),completed=len(accepted),
-                          logs=len(journal),minted=len(by_claim),escrow=escrow,burned=0,
+                          logs=len(journal),minted=len(by_claim),marketNFTs=market,escrow=escrow,burned=0,
                           wallets=len(set(contributions)|set(wins)|set(balances))))
     return contributions,wins,balances
 def validate():
@@ -95,7 +109,7 @@ def validate():
     summary=read('summary.json')
     assert len(summary)==4 and summary[-1]['wallets']==len(addresses)
     expected.append(dict(chain='combined',wallets=len(addresses),**{
-        k:sum(x[k]for x in expected)for k in ('created','completed','logs','minted','escrow','burned')}))
+        k:sum(x[k]for x in expected)for k in ('created','completed','logs','minted','marketNFTs','escrow','burned')}))
     for i,z in enumerate(summary):
         for key,value in expected[i].items():
             assert z[key]==value, (i,key)

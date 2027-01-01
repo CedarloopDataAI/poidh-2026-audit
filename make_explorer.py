@@ -16,7 +16,7 @@ def index(chain):
             accounts[address].append(['P',award['id'],wei])
     cfg=check.read('chains.json')[str(chain)]
     for token,address in check.read(f'historical-{chain}.json')['owners']:
-        if address not in (cfg['core']['address'],cfg['nft']['address']):
+        if address not in (cfg['core']['address'],cfg['nft']['address'],check.MARKET):
             accounts[address].append(['N',token])
     return accounts
 if __name__=='__main__':

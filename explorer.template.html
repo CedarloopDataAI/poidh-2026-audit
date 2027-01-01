@@ -46,7 +46,7 @@ button{cursor:pointer;background:#f4f6f1}button:hover{border-color:var(--em)}but
 <div class="unit"><div class="k">Unique wallets</div><div class="metric" id="users"></div><p class="sub">Deduplicated across chains</p></div>
 <div class="unit"><div class="k">NFTs minted</div><div id="tokens" class="metric"></div><div class="bar" id="custody"></div><div class="splits sub" id="holders"></div></div>
 </div>
-<h2>Checks at the cutoff blocks</h2>
+<h2>Checks at the cutoff blocks</h2><p class="sub" id="listings"></p>
 <div class="scroll"><table><thead><tr><th>Chain &amp; block</th><th>Done / created</th><th>ETH each side</th><th>Wallets</th><th>Minted</th><th>Held</th><th>Escrow</th></tr></thead><tbody id="lines"></tbody><tfoot id="totals"></tfoot></table></div>
 <footer><p><b>Archive checks passed</b> · <span id="check"></span></p><p>Cedarloop Data AI &nbsp; / &nbsp; OpenAI Codex</p></footer>
 </section>
@@ -91,6 +91,7 @@ for(const [i,m]of [...chains,d].entries()){
  }else first.textContent='All chains'
  for(const v of [m.completed+' / '+m.created,m.paidETH,n(m.wallets),n(m.minted),n(m.userNFTs),n(m.escrow)])tr.insertCell().textContent=v
 }
+put('listings','Escrow includes '+n(d.escrow-d.marketNFTs)+' in bounty contracts and '+n(d.marketNFTs)+' on the poidh market (1 Arbitrum, 3 Base).')
 put('check',n(d.created)+' bounties · '+n(d.minted)+' ownerOf calls · '+n(d.logs)+' events')
 let limit=20,sel=null
 function show(addr){
